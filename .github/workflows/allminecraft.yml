@@ -25,14 +25,28 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - name: Download release jars
+      # On a manual run GITHUB_REF_NAME is the branch, not the tag, and there is no release event,
+      # so the version, name and changelog are read from the release and passed explicitly.
+      - name: Download release
+        id: release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAG: ${{ inputs.tag || github.event.release.tag_name }}
-        run: gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern "*.jar" --dir dist
+        run: |
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern "*.jar" --dir dist
+          {
+            echo "tag=$TAG"
+            echo "name=$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json name --jq .name)"
+            echo "body<<RELEASE_BODY_EOF"
+            gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json body --jq .body
+            echo "RELEASE_BODY_EOF"
+          } >> "$GITHUB_OUTPUT"
 
       - uses: allminecraft/publish-action@v1
         with:
           post-id: 222
+          version: ${{ steps.release.outputs.tag }}
+          name: ${{ steps.release.outputs.name }}
+          changelog: ${{ steps.release.outputs.body }}
           files: |
             dist/*.jar
