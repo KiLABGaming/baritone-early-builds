@@ -17,7 +17,7 @@ from pathlib import Path
 
 RFRESH2_REPO_URL = "https://github.com/rfresh2/baritone.git"
 SOURCE_BRANCH_PREFIX = "source/"
-OWN_WORKFLOWS = frozenset({".github/workflows/sync.yml"})
+OWN_WORKFLOWS = frozenset({".github/workflows/sync.yml", ".github/workflows/allminecraft.yml"})
 
 MC_VERSION_BRANCH = re.compile(r"\d+(\.\d+)+")
 SNAPSHOT_TIMESTAMP = re.compile(r"(\d{4})(\d{2})(\d{2})\.(\d{2})(\d{2})(\d{2})")

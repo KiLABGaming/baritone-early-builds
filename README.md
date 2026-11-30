@@ -1,5 +1,9 @@
 # Baritone Early Builds
 
+<p align="center">
+  <a href="https://allminecraft.net/post/222"><picture><source media="(prefers-color-scheme: dark)" srcset="https://allminecraft.net/badge/222/banner.svg?theme=dark&count=site"><source media="(prefers-color-scheme: light)" srcset="https://allminecraft.net/badge/222/banner.svg?theme=light&count=site"><img alt="Download on AllMinecraft" src="https://allminecraft.net/badge/222/banner.svg?theme=dark&count=site" width="420" height="84"></picture></a>
+</p>
+
 **[Baritone](https://github.com/cabaletta/baritone) for Minecraft versions that aren't officially supported yet.**
 
 New Minecraft versions take a while to get an official Baritone release. Until then,

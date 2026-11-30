@@ -1,0 +1,38 @@
+name: Publish to AllMinecraft
+
+on:
+  release:
+    types: [published]
+  # Releases made by the sync workflow use GITHUB_TOKEN, which never fires `release` events,
+  # so sync_releases.py dispatches this workflow for each new release instead.
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag to publish
+        required: true
+
+permissions:
+  contents: read
+  id-token: write
+  attestations: write
+
+concurrency:
+  group: allminecraft-${{ inputs.tag || github.event.release.tag_name }}
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Download release jars
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ inputs.tag || github.event.release.tag_name }}
+        run: gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern "*.jar" --dir dist
+
+      - uses: allminecraft/publish-action@v1
+        with:
+          post-id: 222
+          files: |
+            dist/*.jar

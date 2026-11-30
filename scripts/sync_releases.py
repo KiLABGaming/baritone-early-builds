@@ -37,6 +37,7 @@ from version_table import render_table, replace_table, version_sort_key
 
 MAVEN_BASE = "https://maven.2b2t.vc/releases/com/github/rfresh2"
 LOADERS = ("fabric", "forge", "neoforge")
+ALLMINECRAFT_WORKFLOW = "allminecraft.yml"
 SOURCE_REPO = "https://github.com/rfresh2/baritone"
 UPSTREAM_REPO = "https://github.com/cabaletta/baritone"
 AUTHOR_PROFILE = "https://github.com/rfresh2"
@@ -396,6 +397,20 @@ def release_build(build: Build, mirror: SourceMirror, repo: str | None, is_lates
         run_gh("release", "delete", build.tag, "--repo", repo, "--yes")
     publish(build, verified, repo, sha, is_latest, tmp_dir)
     print(f"Released {build.tag} at {sha[:7]}: {summary}")
+    dispatch_allminecraft(build.tag, repo)
+
+
+def dispatch_allminecraft(tag: str, repo: str) -> None:
+    """Start the AllMinecraft publish workflow for `tag`.
+
+    Releases created with GITHUB_TOKEN don't fire `release` events, so that workflow is started explicitly.
+    A failed dispatch is reported but doesn't fail the release, which is already published.
+    """
+    try:
+        run_gh("workflow", "run", ALLMINECRAFT_WORKFLOW, "--repo", repo, "--ref", "main", "-f", f"tag={tag}")
+        print(f"Dispatched {ALLMINECRAFT_WORKFLOW} for {tag}")
+    except subprocess.CalledProcessError as error:
+        print(f"WARNING: could not dispatch {ALLMINECRAFT_WORKFLOW} for {tag}: {error.stderr}", file=sys.stderr)
 
 
 def disable_and_report(repo: str) -> None:

@@ -114,6 +114,7 @@ class DisableForeignWorkflowsTest(unittest.TestCase):
     def test_disables_only_active_foreign_workflows(self):
         workflows = {"workflows": [
             {"id": 1, "path": ".github/workflows/sync.yml", "state": "active"},
+            {"id": 4, "path": ".github/workflows/allminecraft.yml", "state": "active"},
             {"id": 2, "path": ".github/workflows/gradle_build.yml", "state": "active"},
             {"id": 3, "path": ".github/workflows/run_tests.yml", "state": "disabled_manually"},
         ]}
