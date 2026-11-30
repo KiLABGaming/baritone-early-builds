@@ -26,7 +26,10 @@ jobs:
     timeout-minutes: 15
     steps:
       # On a manual run GITHUB_REF_NAME is the branch, not the tag, and there is no release event,
-      # so the version, name and changelog are read from the release and passed explicitly.
+      # so the version, name and changelog are derived from the release and passed explicitly.
+      # AllMinecraft shows the version as the title and refuses one it has seen, so snapshots carry
+      # their build date: "26.1.2-snapshot.20260919.053612" -> "Baritone 26.1.2 (2026-09-19)",
+      # named "Snapshot (053612)". Full releases ("1.21.5") -> "Baritone 1.21.5", named "Release".
       - name: Download release
         id: release
         env:
@@ -34,9 +37,19 @@ jobs:
           TAG: ${{ inputs.tag || github.event.release.tag_name }}
         run: |
           gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern "*.jar" --dir dist
+          mc="${TAG%%-snapshot.*}"
+          if [[ "$TAG" == *-snapshot.* ]]; then
+            stamp="${TAG#*-snapshot.}"
+            day="${stamp%%.*}"
+            version="Baritone $mc (${day:0:4}-${day:4:2}-${day:6:2})"
+            name="Snapshot (${stamp#*.})"
+          else
+            version="Baritone $mc"
+            name="Release"
+          fi
           {
-            echo "tag=$TAG"
-            echo "name=$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json name --jq .name)"
+            echo "version=$version"
+            echo "name=$name"
             echo "body<<RELEASE_BODY_EOF"
             gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json body --jq .body
             echo "RELEASE_BODY_EOF"
@@ -45,7 +58,7 @@ jobs:
       - uses: allminecraft/publish-action@v1
         with:
           post-id: 222
-          version: ${{ steps.release.outputs.tag }}
+          version: ${{ steps.release.outputs.version }}
           name: ${{ steps.release.outputs.name }}
           changelog: ${{ steps.release.outputs.body }}
           files: |
