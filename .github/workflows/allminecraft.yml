@@ -30,6 +30,8 @@ jobs:
       # AllMinecraft shows the version as the title and refuses one it has seen, so snapshots carry
       # their build date: "26.1.2-snapshot.20260919.053612" -> "Baritone 26.1.2 (2026-09-19)",
       # named "Snapshot (053612)". Full releases ("1.21.5") -> "Baritone 1.21.5", named "Release".
+      # Each build is for exactly one Minecraft version, but the jars declare the whole minor line
+      # ("~26.1" / "[26.1, 26.2)"), so the version from the tag is passed as game-versions.
       - name: Download release
         id: release
         env:
@@ -48,6 +50,7 @@ jobs:
             name="Release"
           fi
           {
+            echo "mc=$mc"
             echo "version=$version"
             echo "name=$name"
             echo "body<<RELEASE_BODY_EOF"
@@ -61,5 +64,6 @@ jobs:
           version: ${{ steps.release.outputs.version }}
           name: ${{ steps.release.outputs.name }}
           changelog: ${{ steps.release.outputs.body }}
+          game-versions: ${{ steps.release.outputs.mc }}
           files: |
             dist/*.jar
