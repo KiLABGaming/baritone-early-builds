@@ -17,6 +17,7 @@ which most players never find. This repo makes those builds easy to download, in
 <!-- version-table:start -->
 | Minecraft | Download |
 |---|---|
+| 26.4.1 | **Early build:** [`26.4.1-snapshot.20261230.235934`](https://github.com/KiLABGaming/baritone-early-builds/releases/tag/26.4.1-snapshot.20261230.235934) |
 | 26.3 | Official: [`v1.20.0`](https://github.com/cabaletta/baritone/releases/tag/v1.20.0) |
 | 26.2 | Official: [`v1.19.0`](https://github.com/cabaletta/baritone/releases/tag/v1.19.0) |
 | 26.1.2 | **Early build:** [`26.1.2-snapshot.20261201.055041`](https://github.com/KiLABGaming/baritone-early-builds/releases/tag/26.1.2-snapshot.20261201.055041) |
